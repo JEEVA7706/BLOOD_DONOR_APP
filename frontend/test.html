@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Test Registration</h1>
+    
+    <div class="form-group">
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" placeholder="Your name">
+    </div>
+    
+    <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" placeholder="your@email.com">
+    </div>
+    
+    <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" placeholder="Password">
+    </div>
+    
+    <button onclick="testRegister()">Test Register</button>
+    
+    <div id="result" style="margin-top: 20px;"></div>
+
+    <script>
+        async function testRegister() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!name || !email || !password) {
+                document.getElementById('result').innerHTML = '<span style="color: red;">Please fill all fields</span>';
+                return;
+            }
+            
+            try {
+                document.getElementById('result').innerHTML = 'Sending request...';
+                
+                const response = await fetch('http://localhost:5000/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        username: email.split('@')[0], // Use email prefix as username
+                        email: email,
+                        password: password,
+                        phone: '+1234567890',
+                        location: 'Test City'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('result').innerHTML = '<span style="color: green;">Success! User created.</span>';
+                    console.log('User data:', data);
+                } else {
+                    document.getElementById('result').innerHTML = `<span style="color: red;">Error: ${data.message}</span>`;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<span style="color: red;">Error: ${error.message}</span>`;
+                console.error('Test error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
